@@ -1,129 +1,173 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>To-Do</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#150f26">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-width='3'><rect width='32' height='32' rx='7' fill='%23150f26'/><path d='M16 5C16 11 7 10 7 16S16 21 16 27' stroke='%232fe3ff'/><path d='M16 5C16 11 25 10 25 16S16 21 16 27' stroke='%23ffc14d'/><path d='M16 5V27' stroke='%23ff5ad9'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-width='4'><rect width='32' height='32' fill='%23150f26'/><path d='M11 0V6Q11 10 6 10V22Q11 22 11 26V32' stroke='%232fd9f5'/><path d='M16 0V32' stroke='%23ff5ac8'/><path d='M21 0V6Q21 10 26 10V22Q21 22 21 26V32' stroke='%23ffc233'/></svg>">
+<link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--ground:#150f26;--text:#f1edfb;--quiet:#a79dc4;--pad:3rem;--lane:.9rem;color-scheme:dark}
+@font-face{font-family:Map;src:url(font.woff2) format("woff2");font-weight:100 900;font-display:block}
+:root{--ground:#150f26;--text:#f4f1fb;--quiet:#aaa1c6;--pad:3.4rem;--lane:.8rem;--ease:cubic-bezier(.3,1.25,.4,1);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--ground);color:var(--text);font:500 1.0625rem/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
-main{max-width:76rem;margin:auto;padding:3rem 2rem 5rem}
-h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
-button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
-:focus-visible{outline:2px solid var(--text);outline-offset:4px;border-radius:4px}
-a{color:inherit;text-decoration-color:var(--color);text-underline-offset:.25em;text-decoration-thickness:2px}a:hover{color:var(--color)}
-#tree{position:relative}#lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-#lines path{fill:none;stroke-width:3;stroke-linecap:round}#lines .ahead{opacity:.42}#lines .glow{stroke-width:11;opacity:.16}
+body{margin:0;background:var(--ground);color:var(--text);font:450 1.0625rem/1.4 Map,system-ui,sans-serif;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{max-width:78rem;margin:auto;padding:3rem 2rem 6rem}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--text);outline-offset:4px}a{color:var(--text);text-decoration-color:var(--color);text-underline-offset:.2em;text-decoration-thickness:2px}a:hover{color:var(--color)}
+#tree{position:relative}#map{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#map path{fill:none;stroke-width:6}#map .side{stroke-width:4}
 .main{position:relative;margin-left:calc((100% + 2.5rem)/3);padding-left:var(--pad)}
-.main i{position:absolute;left:var(--lane);top:.55rem;width:1.5rem;height:1.5rem;translate:-50% 0;border-radius:50%;border:3px solid var(--text);background:var(--ground)}
-h1,.main h2{font-size:2.5rem;line-height:1.1;font-weight:700;letter-spacing:-.02em;text-wrap:balance}.main p{color:var(--quiet);margin-top:.4rem;max-width:30rem;text-wrap:pretty}
-#branches{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:0 2.5rem;padding:9rem 0}
-.branch{position:relative;padding-left:var(--pad);display:flex;flex-direction:column}
-.branch>h2{font-size:1.75rem;line-height:1.1;font-weight:700;letter-spacing:-.01em;color:var(--color)}
-.part{color:var(--quiet);font-size:.95rem;margin-top:1.5rem}.part+.step{margin-top:.1rem}
-.step{position:relative;margin-top:.8rem}.step .name{display:block;width:100%;line-height:1.35}.step .name:hover{color:var(--color)}
-.today{margin-top:1rem}.today .name{font-size:1.45rem;line-height:1.2;font-weight:600;text-wrap:balance}.today+.step{margin-top:1.3rem}.flag{color:var(--color);font-weight:600;font-size:.95rem;display:block}
-.dot{position:absolute;left:calc(var(--lane) - var(--pad));top:-.55rem;width:2.5rem;height:2.5rem;translate:-50% 0;display:grid;place-items:center}
-.dot::before{content:"";width:.95rem;height:.95rem;border-radius:50%;border:2.5px solid var(--color);background:var(--ground);transition:background .2s,scale .2s}
-.today .dot{top:1.05rem}.today .dot::before{width:1.5rem;height:1.5rem;border-width:3px}.dot:hover::before{scale:1.2;background:color-mix(in srgb,var(--color) 45%,var(--ground))}
-.did .dot::before{background:var(--color)}.did .name{color:var(--quiet);text-decoration:line-through;text-decoration-thickness:1px}
-.start .dot::before{box-shadow:0 0 0 6px color-mix(in srgb,var(--color) 25%,transparent),0 0 26px 4px var(--color)}
-.more{color:var(--quiet);margin-top:.35rem;text-wrap:pretty}.more a{color:var(--text);white-space:nowrap}
-.does{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center;margin-top:.85rem}.does button{min-height:2.5rem}
-.does .yes{border:2px solid var(--color);border-radius:2rem;padding:0 1.35rem;font-weight:600}.does .yes:hover{background:var(--color);color:var(--ground)}
-.quiet{color:var(--quiet)}.quiet:hover,.quiet[aria-expanded=true]{color:var(--text)}.when{color:var(--color);font-weight:600}
-.folds{display:flex;flex-wrap:wrap;gap:0 1.3rem;margin-top:1.1rem}.folds button{min-height:2.5rem;font-size:1rem}.past{font-size:1rem;min-height:2.25rem;align-self:start}
-.list li{padding:.2rem 0;color:var(--quiet)}form{margin-top:.5rem;display:flex;gap:.6rem}form input{flex:1;background:none;border:0;border-bottom:2px solid var(--color);border-radius:0;min-height:2.5rem;padding:0}form input::placeholder{color:var(--quiet);opacity:1}form input:focus-visible{outline:0;border-bottom-width:3px}
-.goal{position:relative;margin-top:auto;padding-top:2.2rem}.goal{min-height:6.9rem}.goal b{display:block;font-weight:600;font-size:1.15rem;line-height:1.3}.goal .ring{position:absolute;left:calc(var(--lane) - var(--pad));top:2.3rem;width:1.15rem;height:1.15rem;translate:-50% 0;rotate:45deg;border:2.5px solid var(--color);background:var(--ground)}
-.count{display:flex;gap:.3rem;margin:.5rem 0 .25rem}.count i{width:.7rem;height:.7rem;border-radius:50%;border:2px solid var(--color)}.count .on{background:var(--color)}.goal small{font-size:.95rem;color:var(--quiet)}
-@media(max-width:58rem){:root{--pad:4.9rem}main{padding:2rem 1rem 4rem}.main{margin-left:0;--lane:2rem}#branches{display:block;padding:5rem 0 6rem}.branch+.branch{margin-top:4rem}
-.branch:nth-child(1){--lane:.75rem}.branch:nth-child(2){--lane:2rem}.branch:nth-child(3){--lane:3.25rem}h1,.main h2{font-size:1.9rem}.main i{top:.3rem}.goal{margin-top:0;min-height:0}.today .name{font-size:1.35rem}}
+.cap{position:absolute;left:var(--lane);top:.45rem;width:2.75rem;height:1.5rem;translate:-50% 0;border:4px solid var(--text);border-radius:1rem;background:var(--ground)}
+h1,.main h2{font-size:2.9rem;line-height:1;font-weight:750;letter-spacing:-.025em;text-wrap:balance}.main p{color:var(--quiet);margin-top:.6rem;max-width:27rem;font-size:1.15rem;text-wrap:pretty}#top{min-height:5.5rem}
+#branches{display:grid;grid-template-columns:repeat(3,1fr);gap:0 2.5rem;padding:6.5rem 0 7rem}
+.branch{position:relative;padding-left:var(--pad);display:flex;flex-direction:column}.branch>h2{font-size:2.1rem;line-height:1;font-weight:750;letter-spacing:-.02em;color:var(--color);margin-bottom:1.6rem}
+.topic{position:relative;padding-bottom:1.35rem}.stop{position:absolute;left:calc(var(--lane) - var(--pad));top:.2rem;width:1.3rem;height:1.3rem;translate:-50% 0;border-radius:50%;border:4px solid var(--dim);background:var(--ground);transition:background .3s,border-color .3s,scale .45s var(--ease);display:grid;place-items:center;pointer-events:none}
+.now>.stop{border-color:var(--color);background:var(--text);scale:1.25}.over>.stop{border-color:var(--color);background:var(--color)}.stop svg,.dot svg{width:70%;height:70%;fill:none;stroke:var(--ground);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .08s}.over>.stop svg,.did>.dot svg{stroke-dashoffset:0}
+.head{display:block;width:100%}.head b{display:block;font-size:1.25rem;line-height:1.25;font-weight:550;transform-origin:0 50%;transition:font-size .42s var(--ease),font-weight .42s,color .25s,translate .35s var(--ease)}
+.head:hover b{translate:.3rem 0}.topic:hover>.stop{scale:1.25}.open>.head b{font-size:1.6rem;font-weight:750;color:var(--color);translate:0 0}.over>.head b{color:var(--quiet)}
+.sub{overflow:hidden;color:var(--quiet);line-height:1.35}.sub span{color:var(--color);font-weight:650}.sub s{text-decoration-thickness:1px}
+.steps{height:0;overflow:hidden;visibility:hidden;margin-left:calc(var(--lane) - var(--pad));padding-left:calc(var(--pad) - var(--lane))}.steps ol{padding:1.5rem 0 1.9rem 1.9rem;position:relative}
+.step{position:relative;padding:.38rem 0}.dot{position:absolute;left:-1.3rem;top:-.1rem;width:2.5rem;height:2.5rem;translate:-50% 0;display:grid;place-items:center}
+.dot::before{content:"";grid-area:1/1;width:1.15rem;height:1.15rem;border-radius:50%;border:3px solid var(--color);background:var(--ground);transition:background .2s,scale .4s var(--ease)}.dot svg{grid-area:1/1;width:.72rem;height:.72rem;z-index:1}
+.dot:hover::before{scale:1.3}.dot:active::before{scale:.85}.did>.dot::before{background:var(--color)}
+.name{display:block;width:100%}.name span{background:linear-gradient(currentColor,currentColor) 0 55%/0 1.5px no-repeat;transition:background-size .4s ease-out,color .3s}.did .name span{background-size:100% 1.5px;color:var(--quiet)}.name:hover{color:var(--color)}.name em{font-style:normal;font-weight:650;color:var(--color)}
+.more{height:0;overflow:hidden;visibility:hidden;color:var(--quiet);font-size:1rem}.more p{padding-top:.2rem;text-wrap:pretty}.more p a{white-space:nowrap}
+.quiet{color:var(--quiet);transition:color .2s}.quiet:hover,.quiet[aria-expanded=true]{color:var(--text)}.more .quiet{min-height:2.2rem;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+form{display:flex;gap:.6rem;padding-top:.35rem}form input{flex:1;background:none;border:0;border-bottom:2px solid var(--dim);border-radius:0;min-height:2.3rem;padding:0;transition:border-color .2s}form input::placeholder{color:var(--quiet);opacity:1}form input:focus{outline:0;border-color:var(--color)}form button{visibility:hidden}form input:not(:placeholder-shown)+button{visibility:visible}
+.folds{display:flex;gap:1.4rem;margin-top:.2rem}.folds button{min-height:2.5rem}.list{height:0;overflow:hidden;visibility:hidden;color:var(--quiet)}.list li{padding:.15rem 0}
+.goal{position:relative;margin-top:auto;padding-top:2.4rem;min-height:7rem}.goal b{display:block;font-weight:650;font-size:1.25rem;line-height:1.25}.goal i{position:absolute;left:calc(var(--lane) - var(--pad));top:2.9rem;width:1.7rem;height:6px;translate:-50% 0;background:var(--dim)}.goal small{font-size:1rem;color:var(--quiet)}
+.count{display:flex;gap:3px;margin:.55rem 0 .3rem;max-width:16rem}.count u{flex:1;height:6px;background:var(--dim)}.count .on{background:var(--color)}
+@media(max-width:60rem){:root{--pad:4.9rem}main{padding:2rem 1.1rem 4rem}.main{margin-left:0;--lane:2rem}#branches{display:block;padding:4rem 0 5rem}.branch+.branch{margin-top:3.5rem}.branch:nth-child(1){--lane:.7rem}.branch:nth-child(2){--lane:2rem}.branch:nth-child(3){--lane:3.3rem}
+h1,.main h2{font-size:2.2rem}.cap{top:.2rem}#top{min-height:0}.goal{margin-top:0;min-height:0}.steps ol{padding:.7rem 0 .6rem}.dot{left:calc(var(--lane) - var(--pad))}.dot::before{width:1rem;height:1rem}.steps{margin-left:calc(-1*var(--pad));padding-left:var(--pad)}}
 </style></head><body><main id="locked" hidden><h1>To-Do</h1><p>Open this page with your private link.</p></main>
-<main id="page" hidden><div id="tree"><svg id="lines" aria-hidden="true"></svg>
-<header class="main" id="top"><i></i><h1></h1><p aria-live="polite"></p></header>
-<div id="branches"></div>
-<footer class="main" id="end"><i></i><h2></h2><p></p></footer></div></main>
+<main id="page" hidden><div id="tree"><svg id="map" aria-hidden="true"></svg>
+<header class="main" id="top"><i class="cap"></i><h1></h1><p aria-live="polite"></p></header><div id="branches"></div>
+<footer class="main" id="end"><i class="cap"></i><h2></h2><p></p></footer></div></main>
+<script src="gsap.min.js"></script><script src="Flip.min.js"></script>
 <script>
-const LOCKED = "uCDTIbxpJ1dMOoUBU_91Ulf2xQzUQ1e0MTfnXmnNKWUlY6Mf47SCIFbzo-125JjtPCbmXNmrdTPIvw6kdcxk845X9WVHWEz_pLSbX_C18HUwgXrieyPdGsCdRfW3pcjeGWy0xT4XjF4e9wN3-1oMYzmvVxOnYVSwp7VMLTN_kyNYBgpDpP_Ti3HrMzNzoc2rUL6wVdAogW4cyqntxZ6Usho5trz8oCP9iQccyG3mBLUQvN2jRyBtk_bP1GGqm8aYy4WAt2kbFtmEQPxi1aIvovyzpR528miqwa6Px2KhasDtfu-mPt5vukYg0HKP0N_8lGxzm9ejn7Z392cIYqP8rlCaszBkQWVlqbWiHr2zcSKbAKBeKfhvu_U8IxUN_Vh3nL7H5OtGJdTaQS2DnQEtWzjFU7ucAZ0Qdhb982AqwgPwx4yikvAz0j7Ew79VuFC4APwFobjoN9iXueWfFsR1tqLhfVyPvfdlemyWDmhkjb3aruXNFBXbEA8oANTnBj6BjbyhsCmEfnID_XRT6ZmOir5dZph2nBNmDe6SO7aset9nCT8pi008Jh7hIgFkErJ6ocCpB0uhFV2PO7Ij4Ktikk6NOtpq8r4ZYgP-e2TEteCUN9Q9b0rO_oW6WkPzWHFnvT0FBOwpmBvV5L9xbvDQPq_7Q9ZsuKRCYlQcjW--7eWcTcjD4ggI_LeSDFG4Se1fIAdg9anfGKMk37J7_h7B8nqVy7vYdUfEoer2vNKVGU49_anKSkSCMrYH-eS-zVhu8n4cbUc7RpSeEuquEU8pyX1YTUFbptNBzn9K9Qb1xAWEkEVLNTrob9PXU03pwJJEcZ5DwflL3HVLeTW2LjUAxHzsjoAuHyZ2v8UUMz55DmP6SrbHDsn09FjkQMJ_Y8dlmgnRV5B7VpCbYD3-sO3vNIvB9ws_rEZPq71mtb7TnwzezQZy7MD9R7XQp0qDklK7EAWH2RF8UEG81Nt3mrpmeBxD86M5zlb-qQp8kFTy57SkEeVQN6SlIY-dhH3bVDpnphpWZdtvVMTP9rwdJkFWSVLdVG2vUFI2baE0AnJiqcsea9dVBgRiq4Pnvkez3zML80rXIQ8C1anffKIiLKvMn-_YSWrkgyKd8eiWkykXQksO5gMCXcJuCw0KuVaYrS1dv5S9zqsyg9ZOoYF7szIn3wHHgmd2iT3AQIbv39WvEKjPpDAOspbHNNr7xtvbYZat9YuZR3yaT6bj0IX-p4OMoKhG3zWiJ_Z7fjbxQ51TdRTTaE3RCGzSHEm3nnUSCspmNAm_7OAGWoMTe8WLkSqanmTrU8G09k6RJSsonF_XrzeCtuRP7h-vIqPldKvS9I5DlanTo6rY3x42-x-pPlwfkNNXmsfmXgI9jgtRrkZ4siTIYbKsKVDdDyD6uRw9Au3m2telHu9FmT2zyIeEr6cT08c8Nj126khXpzBYa8bQFaCeik6PC8s_ZkAtfKbdw83SXWOsNi6m1lk02TJPq_2exCd5XFz_2fiXecZovwzU4jRjjTN1fjVH6n7v-rlhhYYPNqf-is0RMbw2KXSMiidteqvmLHkMI_02_L8dANfNS7PfgbP2dqaGbUDOnqgTfXTbTHljNUIBISSYStWjJwM3g8k3Qpko-oiAvuleL0y1LH4Rd3q3PHO_967Su6HphWFPqS4mnu1I0IMUfYRvDUwVGHAXMs4_678s6i3OCHQyMcXEC_mjps-kNpGHWAMvBZJ8YQtv0O7fIrTh7eAjT0C0cgIx4w28zn5ccmmq89MRNQi_EFNNeEt82VFGNWDQUiURBf9gMf8h-MCCxO1Ry_OWFaFZMGwz45S7bdYJvKVcU3AcLo2ohEKuz2yybq8jmZkbjniT-UYwoArfhlvp_tTBj3-yb5DTjEtsAMKY7oSQo8OEBYEDCtl51DSKUMi09OQ7lqz5fyDF6YPBWMMtVLaP78JyA25-CkC4RAXkqcEzk4Sv4J3dVfGYVTI2rEMIR2JBry0PYJfTNST3WlAbs619ew1Mp0m43oVnMAcUP5roTYJ6f-4ZiwNPc5UB8NLP6I-ZAvMhHM_M-kASxDdlRsMDF_hkMImvGGO4JbBVV56HFV3YImQoEO-Z3_oI2yoqnk53x46Sh4vZpR1xEnTT--Ur4gSQrGfrFSlis8FFZfIY_EyurshgnwqXc4Co2XfBMXm0ZukNPeVhwsrz0VNo_TjQepw9f43c9bwDS0pclkdlK3yBnwqVUz-ZYAt55WNxAp-T6cJpmdXxCR5JBi8taPQT5xyEo6u6S2JKUcj1n2hl2UVk4QsPXgHluJoNsH3_Jdf_FF_TkYWzGaO0dBVwgclaM-MzeogpNLzlL6tfbH2ctafoHTabhi7BU37cuwKZoqg6MDaDSW08w7s0BNvZmP_DRR9FWSomYZTyAmLPS4VgafLcaSBrwl8-623NRorOaRdAxuqedZUj0Op4eoLvuz1g8yL4h8d8n8h1UMrgE17pvoqmnRWSEqCeLRgoLTkt2LyG9SdKaknCHIH_CL_v7u9p15UIqEqBtJES8UZqtKE9dyjGVlObEm2t6WfVQ19iYqMeDYE3YyqgVs4XRnZYPrlSn8j59wZlkpYYd4EefZqI_IxMVq1b8VsuNnIoxhtAbjLHF8qb6HXFoHVkeN37KriVI35Tf9zXx58r2irWOxsOB8yFZHrMRy6z9uCQaLNSNcKE-LoSPQFLOAd_OURuHzuocIpbqvq9-Ra4WCXv61eAC3ZCE6VfOQZmiB5dCtsm8pzYA66l9lVPGjUhTSUbqOwPtM3JJLKcN6NAGe-1X7PQXUEnFEcVuwk1hNg6mG6adjoRTQKfWChS5rTNcQi9OjdJUFC0iFQnjXJNxLaHhNFQT3nYs0pMsJJOe28e-TQK0wxgekYoO_nCruLWOHb5V-QkX20CLRc95c_YNinDUA0IRMl3KLPIsxf08F5UzcyOBwGjgmuz7UFadfRlhxexoi1CLuHCtLc6PBCq6V3JqIJt4a_TK0c9UcEV17ipg_2sI2-lmduYUJXZlgnkqHoj_WXNgBKFLUwOJl1Bv22D5NiW52Rgwte6qls8nKEQc0Orzcqr3G-1kPWrChbW-T2dbcKzf_tEumA8I74Va3n6r9XxoGgLL7h6ftculF0vdmnUvBCpoVTmNUw_FbqhuwbgTyAjC-QO3XHSECXWTUQbrAq9GBUfTkvfIxp7O5zKVmlJv4XyUHR7Anq2KHDmaH16qZCgy5MNgswA4okvrlZwTru7tmPUAgyw9L3bJRTSQp0aqclIpzWDXXfXz5CEu8A4EMV4O8D9kMJgsQ4AZOD_YmS2nRglHDSLInx12TBG8robT5-8ccJPZ7ZptrxrNPIhBvfEjcBgi2stQ-wDWWPhSBSOKHgWeGcv1o4PGpGXLF-x26SEAbZ9Cyuu6pP-Bf1WpgeU7yYYd9gF4nmBEg-GJz_h_OAGXcDNNTAVOcFFpahkToEU7A4m3E93GnkQ-I-EY2cTkV4EtqTOJ6O6mISEpj6eysPPkaFjzk_LqwVFancVWtOlfD45HjMCr5_vgM11-1Atdy8pmZWiomLsfYxdeVLgubWOlof7298_KR9ebEiMHZZjEldQyRWXvv8oUzS1JI4o51LXx7N9KekVBN4WFFy1bZpZqJjBRQVCyDZNJGTk8zHmebJpIHHrd3wwQOI8qQEcYxjmeEbaneWeXsNm9deNmy-sFeWrmwRV_-osuA7ZoKW4bYiq35I9lFJY9bGQaSwA9T11_FQgRwkzpCSynA9jDCOngXid-rW3wvxrGWJivJLvWH9WA_wJQUCqlmrfSgeJp1kBvEIXmVpgqgTgTP_CurWrfWDYjA30pdccpkMTJHrzZB-kBMNJffh9knMF99VIhuIDMCMjWZQKR539sdbAqBkhvzzuzmmnQvJEn4ToSSREgOZV6-WzAd5lI5SINtWx3GIOEtltd-Me9oqNSbUuIOAr0DkfmjV7a6ULLShgNSqCQkzW_l_jfREtoV8nZoO21IHwdwvXkeDcDlgS76a4xKp5PWi3ylQfou2VA_pSSBBC6aJhXJ2zloxS6UaNO9LlU8w6t63L_lb6paq4PPvwaj0kEYjCMBokTiFgToEzbpJfoPttk2oxS777uAkfmJBAnFxEZX9QQyiKj-4FRtG20xxvYkL4YWb9eZ8DTOgXNprfwzNbfirAgFmskriIJrojjUKFd9lT9fQ0bGsdhCL1UpNVfonFReiwAUSlV-oxCu_2a_SJY_IgqqCrfWiFAe6RdEBxfUWVk34XlImWyTquq6cVAUcHFSwvbsnjjmd6HIu7OoB3wII6VtcZmGk7enEVrJ5OzjGytmTs4uJQ04E351OtzV-o92gClq5EybdmbBC8duYjBEsEFEyOSJcBjmw-LpvfU2G4AKms_LrxbueRzwRVodMlgzEAdz560G_M-Ew1nToOhyLOIvENtc4ngWkSwAex5O2eKLtODnhdQKUP4TOFPoCrMxl23Nl26hdaqr9k1Fu81veTbADFLzWPOkEnQqKGoH59HZfkfhFe12LQgJgKkD5jhDXgrImam_FxMSzcM_o4rQ_c1bORrK9qqSkH7r2ME7TWrBy-8l1gTM268CtyGshGQ4c-7JBILB0tCr552ft3RSWcsTLDMTRPriX6A76f7dJdCjDq3MwhLe-79qh9Uqsy5A_V1aSd61YrPRXBqBP6bj8vuC151CTGm3dhNpMUvwBHXn_kxb6gigm5Q5LAnon8lcW1SIQGkZ5APFarPB9GozuPCuUwA7DbimTDyp-xGfGjz1y1ZQvQDBLmQXY15IebGHEv8rSPGIumo9f1tvGM30D6EggK6AFaGMH4Kzv1KBB-SGE--d3h_oAgBm3W6637TC5rgiDaaLleFtPioaydpgUxCPaNl7_EAifcopXXMq3YA934a9gi091AGX1ZxcZCwRyqZ1y8IYg5u6wFzUMc06NcW1KEgRi8iM3YG3ALJgrQa0FVu8moyhiN75SX1_a0-Dtl72WtOAdPLHt1pBp_H_j48OKATmIEUFOX4n-uMEpP7zG1mlvTzELjco7ThFMi8WSXKGNakl36F-enGuLDgs7E1RILuXZbDWfqlXiOuiBCsv6v98z76X-o1mnDe3L4Oj-T0IddTcz1gO5WjimBkOdhdtfnPO4z44T8-PcOMwC_WrXSoiLSboa8iNsinKccSB4Wequbao9r4wmYWcYdQi8LCjzhO9gy1BtaBck1iARzn4Ps1CVXehGprVYF_7yapEBq1iZUQkHcmKwkV7Y26RQPRcaALgaFMKfultQynyxcIIM2y-HJftxagPca6-5hoan54HVMMpWh2otK3cNZEgLmtmvADUvBu3f94PK0eZ8TszX5pZgYi6JORSPVOa736M1xf9lr5wPsPUeXHuBUBDsRFnSEQLewCtcXZiETX2hRrC3Krts1jJa9NlUaMfsyPZnOQFfSLzp6DfkOMaAr6O07Y36CWz0JQxp9BGkNBQqpZTdE7HmD_IY2v90rVzymeo6F2LMRENbdeLxbS9S9IhpnnqWDEMb1WwaXzsKx5xcIIbnkCJNo-c7mkTwgqo5bLsqy69CL7bmeYF2mdlj1JdkXvNqGdVETXHag53qPaevbhSOlNQeXWdcmFGVA2MJ4ByYMEBqxAVBbjrWOcTFGmRlq7tofY-fhX3RQqCU2fXT8iQ1vGlmSIOKId99t-jtMGKO5gjY9UrNz-QSUdD1exF-v73fxyTHXyJTDxmyxyoBYjcmLxM9S9_S_iL9bWyNa4k-xVxmfhtKbKyALje3ch3ZGqIlbrA0ufIVY5vdpHGJWqO-P2635rRTPbDcH8LFlGsBZX_4DqiKR7-qfSggpOFsXwiB1LgK0ShsFToPgxgYdcfuuyFwz7YK2QGmlmeUlye_ejVYofJQoQoGGZULbrBOdjCjUaB0ox_QvxngGahiUBQns-O5Pu028prMznhffN1xLIcCe6iLVChLhwHudEW0DlQRADT0b4sZf1bN-6_378G54-3l2YejR8ILb8mP5hKcMTnDWz6IXM2KvglvqZPaFHVoV3AvYdKsTHpPngNPcb10rBmFV-9uEoj8CeR58SWw6ayQJ5Sc9e5MeQMDX5XH2rloAYlspmVeVJY-vUr0_1ckEjVDm5tLhPPFz-Ma8Xy0v4zfHGhIuZ3G16tc7d4n173DrOC95O7_PdYZnvtgFkyAogjuLU4EqW6J39YQdjglZ2NiyiEnQwjNdhLJt2QqnxCxy6yySCGFA3gNhwWOotGmZluEaN3sUd0jXCEHs4d7zplekMG01yx9Egw5z0KjSKanGqncCU-P5iEzm94IlgYMsQuIXYmD629zCVPf2xZhgk_lnhdMeVqvlQcZ65Fp2-LcNdyK2RqV1skUnbtc", $ = (s, e = document) => e.querySelector(s), bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-// What's ticked, added, put off or opened is kept in this browser only.
-const mine = (() => { try { return JSON.parse(localStorage.getItem('todo-mine')) ?? {}; } catch { return {}; } })(); mine.done ??= {}; mine.added ??= []; mine.first ??= []; mine.last ??= [];
+const LOCKED = "z8X6zd5knPgVhhqlFzHUbw9NldHCzWYE1Mq9ifWqnBf3EgSZ6qF2znzerkVNJ1ZCoz_7J_CTYSw9jF_pVEWlXIxJClhFC-f30U3Z4yQkJZ7bsMskmN5OKwdeMNiAnukrHWAbMJ_aH6W4rnNJi0ffyT9o7YS92hazpM8rUa0gemBbN70zN1lcd0OeonGL3VSvSycpa9bmpwNwn5qHcwKUAQW5MjEFYQCVyKrg5FCV5SsGWco-YYfWWd0UZ2KZ8JfTBdKsCPCW16n4Ky7W4djRQCFdX6pqcazG4RC_xI6nz-UN2pF87d6VjiwLG-KUIGcq0gLaK2lRpQ4OS1z2cYSFzmrf3bPpHUNji3E5lZ8L7vdWWaKDXRXKy1ONvrP0jP-VRUZOh1TZSkXvXTDFZ-akg27eyAq3LEUyCAFqI31y1krJDvC9bNmIiGZ_kKSa-5p4f5VlB90X7N62M--vdkcqnzOD7Z4FyaloK3-ZEQRkOPd6MVdnEnFmHWH3xKviOjUfHrGqJ0tltz5XDzcZVghX6VAFNAlI5AUvkMVFuLUTUccTedS21m9ueRcdyeYExsKt5_0t6qBZ1mZrMl4kQCYIhV-uwjL9RbVrLl0s88l16HaiywQn1U52dj39rgWd_XZ3M9PP2Ugkl8fPjBssp-i0l62bFQKu08vT_Bo3XTYFU_3vEYC5zSQjYs2wi5SaOEDZwr1qJd-aYNg8-bBRjvXU5pFkh4qeqggoVfKCQ0lx4gvXsIxDtLlhkJ-v-iHIZF9yoJPY5MqvjGOQUOAnWqb8jyKgUrk1cML6zrAsumAaJ6DJjcNRs1yoKMQUZY6bd4m5ybrhG4DN6rYBkggHJN2Cy7zzAlRr9S5Uk2GDkQZR5VcrkIcjEVz1pkZ8qfFn9eDySpo6A8aoJHZ_gaGbxaGN3LyStQSLJbRhivIB-w49pBiRZBrTm4hrNwYkmkaAAHVp8FfaK1obAaHBWt5saTXo3xg5LbfYEqudK1FfO1UM5-ghmAypUau5SjPVPxeXFnYuRIXCv-Gtq-XaWPH8TPRBzvISSBXg-rvK1avdk28NLUadOTvULaxQLv1cFoFNU3BUSyAY-oXufc0rnH3zqk3qI6lgOrwqeXFB1OMugc4dDR1WCBNpC-6vJu6MtpvNI1M5uUQvHrbWA_IFmk_CMD1X3N6VbYauVG6z00yseAPTNLYXKtM4xkxVfAKMaZSS3fshdVqcgFP6L8She9Ka7Shnxa6DENb3Xm8yR3iPV8r9DXsxWrAgxq6KVhzFm8VYINiRBKT82vblqA8fhjQuKUvYgc47dAuObWKgg6KzqmgKwBvs78V1_tL2uBdlZ9QMC6uB5ykQDulrqilQj74k5PunW8MRNpwWWBgqVLyb7BgX2kJ8QTR08x5vy6hObkQgFT0R9OK1tBjy9ydD5aQ5hC0X0hzUjMDBqKyKd1j_RgypM1Rtr9vTocYH2qVWd-fip6ACZfJ3vnQGN3yaS-8PQbWLgvEpDmMIHYKyV8Mb-RCjnb_5sZgeccCcG1ZvC9DHoLs4vYVy-UWbIrylQ7Lyibzrf0i0tF_ujNCJTfWLg-CgW3NnszyqzavEfagVK8iH7OTccuFlgad6qSHLXXps9bxUNs7GIYso9SA-ePODfLE-sZ2uK_FCdOEVMgmVrHY0YwRIK3IyOyweZkuI8G_IzNN2NDtb14z8tQJ9YDVM13q_3LO01oJZ74ipfxc0Ld1eXL8g15pF_CZlC81i25yvjTCaEjps7EY58LoBLGDE6xIwxeR5f08VOl9BupsIKFDcjucIyNjTm8RRXznMnrei66-gQv1pxeXWZpxuczWKLxNx8gZ9jb710bJAr4kY8bVR2_SY6x9jmiojKe1UYBQ_ny1ovC7FMi6B90KzZ1ILtmDcaqABbXfh0mZGRNXLuwf_WD2GWRb_KtAnURDWJY239KYLPz4HZmeM7DpqCwCut6CpDZlYnSa6a3ONP1_Jo0PKZFSQ2JTPk1IpWhffsvtWg7A1Chx4ATDNVeF5iZeGulNtyWqVeYSCzBVZsgo3d53tVbHU56iLhLViLUsZ8KNRwOfrVQa2oo48J4v_vdPYUytSpexc_L_9Dz8OECm4glh2T7ZVjINcixSAzFU8l0qK0XfL1FCWbdkJ6AvMcYXUPhuDl2QuW1i70B5H3r6avsTBACn_RIo1d261XA-7EhMympj3JgrYNorQ7VNCWhaaYgPluvPM2dYFTo7zjm5H_hEdpu33eGThemNqQ2hfHD3cM_s6XNCKptRxgMgwDiIN-y4pg7S0qaiLIpILGaGWFCr90NaFDDG5CYME7tAdjtO3VQZO7PI7ONfiY7z_6X3j6Y8BM4LnE13sglJPRbO0WXX4kOWBeCjemcQcZx0DUisyyoEms3D7XHMxVQ5hcRFMlb3TVLET4PzmDeJ7vu_Kbmy77WXUSiZ-I4mniG7ExjmKRnmrvwglWml_m78H4gVOb6ZMbYvgAGm3LpsT_1AWa6lWG_-N7YATswuFJUO1eLm0oXLNTY5_DvZjWD8fK-q9y5eQt_-bTFkkY6ni57xGBFzpehre_Uf433T4FHOPQMcMtY7Y-BuPTxELQLxEGx0uTBbHVvgGMfGtcCQjwMGjUSJNHyI2AazIfM5-3ZChKZepjA4UrVEiA93Vc6l5-afOPiSZkB8FI7hG1eHUUplBl-h9A4N17Gy_tZHQk4mLeWjC03yDd2Fi-CSPy8r0Vz7Te3ybfYpCDHJjXAxjklPY6D-Gl2SF3Ix8I28ESaLLTai4WHT4wk0uzxdY2JAFlPg8cx1DwFdFYOCxQQQFZdhPMxb67sAzWSAoRZFmX8NwTJwlLVFqSVBhTZsxufHvAczsXLEUfIaxtvaxYPvoHvxcWPHaR3dQ02nnDkeX8fgSpmvWExU6BxTspgm-ApbSVGpefwFMciDJoSKJtm4GFPZSwmQFDkJYwSjdqJTRG0Q7kxJwKfMP5H9zr-v0qpZ5gN4LNw-axe2-mltngSQlftBlMbnDvn9WCiiotBwOu3WHI8Bv6ctzs8aMs4AKALATJ8BeyR8aN_dUcqhtKODP84ZT8lgFRGRizU04RUrHaH0-rbAMhqVKY71jGnI6HuBzOh5Q56HugmZ1dW-fLJy4OPtKsrF5ipmP3jK6boQBgSC_-RNgEsms2yDRWTCFxW2ckqE1ySQuTthiKIK3ptbIxeHVXLlYxalb2IEUcG-m7bpNSFjjw024jq1nC3IP0KB0ios3uiVJMCuqj-H4ffjONRKWO7EReuAkrk9wmuHMRpC5Vip0UFtseYMBu_wkz9VdX0Be8P-J0gSuU4c3nlm9PylVR3eXKY1MUWHF5bkcVV9EBQLA5r5iMMQe6KxnVrpL13dNerAwrtMjTcqcQFazNZWtcI4yun4Bdgy8Jqp5T2CPS4NXo-Y3fa3QZz0eHZG7Fa70q1jx3MVJ2OFwdIAwMwxgH-sOniQSwxxgy-mbwsm3cTtYPEoCsY4V0ePH4Xy9h2-p8MFp6j79vbhZr2KvJhIwM2vB9u9O1dCkO056fgoTiI5oasteeUdT1rxgMvYyMumEIn5zkVRcYlA1-Z8m-aA2YnDCa98WP3SrN1Gmmamm6JbO9V-YqfcHf9T9BPAEgYMCQpPkMzWGXU-3r-r-37_qHxd4XQnwJwyktTeZwHyrY67ZicLHdZ_2SO2v3s17dvkx84357kgMY4X5R9IVr73of9hWWbmbG7sVF6tiTnNEl1Wh8exBC_Pc5rrsdTmGpOFtAxkLjepnL79UhunJTkAjKEXp63IcZ9oB5DIs33NH_eCRE70VQoj1kIANlplTr4ILRgFch9E5dOBHvYrZ7czGEsJitcOGW-KG3u9qYkq0jgDHfcewJaZOHqr3KfX8TqKeoVJ-ni0wvWmc25hNJbgoMNU8nSQgNDIhmhpCw6LqJdnzA9C72jyJhhopY3gmAA38woRUVhxVgw0O3NIvDskOXZMN5W4NHHuTA9R1mHeu_RzlnmbIEJi0DwgwQL3dH3hGb6cQs2Mna6_DGWRe6z2v6bSg_s02MOsl12kGPpZ0WkvaenxQi1C3ivm2mKWFPCPHyhULIFSOnwUd7-75xaWxFxIqVB-SU4wdeA71JwShkF6uLVWzMjMxS2ERz7-xgOAPn6yJ1YESsdnF93vc2jvE34PUgkf8dKEPJGt0WYdh2MV5HfnJxx1HfY9omVO_bRXNAMSk6WGFTtsxcyPHOFPuVtudpQf4368Dl7g9CTis8OcBlQIt6UnlVUGbaXAZ5JvQORylqpQvgBUbqntkza4YzpsrxBSx3XuVtBVfouKME3uZIgPyPN-SYpTP-l0XD9jrEJcqSPal0uDuTnawCuqIhLdjZlxdVFXxlThvszAsbfqPOpHkHKy9mhubfm4Toz7qXXDcqKnX_LMus1YFwBcwM9P9usjDVA1Gi5CiLcbKx0s832UtyjvYApkSNRFyhxbBeE_8NDYXxq8yqYc0cxnObrUCfqw4rHpwrzOawZrVInutDeSMCfgLB7Jr1vJXn41omCAIea5y5ACENSNklu2byc2slTRaVqqDDOBqjj7Vt_7-7RMeYyYl-O4An-KSPNeZURk6gra7XqTEHegfTOupbNFFWHkpRHiKd_Yc7M_fxVLAa2aiwCHcVO3ClH69n7Kd6ycz_0J-cgpf9FkMub5KNR8VgqXUAGeqNjQRd01a6PLZmHD0b6_0D1pCgpopeAseP82GRUNOCZvZd3eQNnjUjfSP2xKpVGNmuXyghKJaT3W15KBwWJAoT0kSVffN3YEWi0t-5ls09chx7tAU-B8vceMnYj3moMdrdsV2qPdvEowwJdJu98UcHziWSKZOm_mjMpyJZ6G8a_CDml6xApNS6thZtUsbVvIi_uelhQqcN1xlC-ZMcZdecIwGbJKBDK-eqsb4UEBRYODI6u7-HOoajYiGVVVAsk5sdE7vdYIu-ElWfEpjuU7WwBMMDDfrcJ99G6_X61ie186KKlh1VWrwzyS9ZKsz223mjnwL8PZat5J8_nLqMEOQLuFBbxIDgMeT9pemgKxb1L1DxMvQh0apuYL87bk7Wr_vBax3sqZ6Z89nuns148UP_NfgE9l9nuKSmXvn-5TUmw72W8AjHEKZ_GQmnhxKNWvKRGY_OFu2lPMjuw8M3mkM41HP3ac2JqCziaEsxDKTXvYiwocYggvc0ua1RgIGyWgnIcG5hCyRDSmuWei7NdYEPCCJLsUnz-ur1t1cAYu-0ltzRWt1H8UR_PlUHFyNetyQaKDY9JTJTVcsPhQhpjP_2oy6Mb1Mu0pcRHjVwFVSc0Jt7xcThDVGY29WWWh8eDALl62bv-Kk94bAG664Zj-yh1EXOzQ0A0XY6E6z4TEgNfzM9vn1YenYUTt7SEiV1gPgo7ZoluxFp2kYofVSl3g5wjhQPuFasVceSU1hdAYC02UMCYuexIfVSnDo0UakroABX1oAvLKN7JEvph5aAMhwGaWztSfnF1Y5VpFIaUDci0C4-ejOWE43RidHra6fitKDuQ0GYVnrHCCcrx8JewA7OI1hT_By6zy6KO3dxTVqYsD_pynBgRjfQDsQbEnxyJAB-HdXzSCwMJVXUy6WQF1EyyV4zX1CMGa4TuS92JsibnS6015KU4JGynffEEUBYLmQxXdYQONJ8UC47FHdghQ47z_JIN4JDT0rnPzeG9kzb-R_EdosMzFGkcb7KO-4D6fVDIWnT0bbscFwxZlm6d0Ry8ZF3ziNyJaH8qooIJ23FW48xXtMBSZuYS_nLBVpyQe3gs6VBFGk_tI5RqWzBxyy8YHqST5buscEK_siTA595zLDSr5sMOJ8VdnTS42NHCIODVsHZhJ_0Uo3Dq7_F5eR_QbvAVIlheFLOHKHE4E2llcBB42qe0d9RiT0e9FibjGgH9eqvYzdAYPk0qpwhXS55RzbD18n8qhafQtivWOMYBDXPNQxX6jLdU4X3uj5FSxdXpKIGJpm2hEYAGpRbkVKiHwuPg2twnnj77swTDH_wgLY0MhdmG8JgsMEViaiKice_oRCBtpPpkHC0UdxModnzD4LI4Jk6JzXvhIj0_nOcJuWPRKwbpsazyqPOBY51-nNs1Y9B_9Fj_QN0g_01Ahp8RZnU7gRrfYo5rfz4OuMqXFiVJ3nI3RR82bsAXMlZyzgMCgkZ6ADHfTgyoVKH4IVQ3wiwx_inmPieJwscqARKn3R-Wt-QgJ5JNMz29n_ZY3TIXvlwEoEieMmwCRF6NnU8MOHLkCRt4yJGgU8JZl1iy961sJ3nBZFy9A_g_GsJmCUXu8YF2M_FYmZ0Jb0AZEjau9r5v6_3UzX1KkabbeabemkltTj6oowwaisL42EU64bXUfM1ltPB7-7WsjawfspdNwDRWhhfcgTFjYevPwKw3ybnHiJ6dY-51vTmWi3PTNn0s6aYh7IvH9QsqvNuqhYoYZfsOttNAYn43Bsn5G9aXqsFQKW_DIR6j1kymRr7RfJae41dY8Fl_oEQv0pIFAl7H4BDaee6nR6H_3Uu6UgmC_MV81tIKE1SIoDpLrrE1U8EiVug76M8qvU0t8HRBgsxCCSo3UaH_URoy_njo-0Q0FgmyRFjGJDSctaeMiwMdtxxYgHR7qQG2fXQHyG8q0RDCZUGEVnD3uYGpSK7MVMqlzL1mMu2XYhbjjHdWffOUPI0qqevQgQlv4mezPJKBBSOPF1ziApy8yUA3SmMlyHB_V3WgP8YOoePunG8Z9Eh48hJnuqa_W3yfv4N82-BaVopuNQ9fngUjrexA7cAOltLf3DKpJogxPlPeA6Nn2HX0rC4mbFX9UK4EwVlW2-_-8weFUkWobmoLmRItAFn3a8lat6dvhetGEu4f9R33UUWwv4Q3aR2VVwXGlxSf-xAv1BU4xbAsvC33b7mDeLhTGLm8tJzKjg36sbiMn7zDs9TzWZHnB5cnF8Wbo77e1hk0WhvDrwQtSp3ta36CNxRWBhfYTIwSFgz5CxvMEgyyF7jTQR40NJFj1XohDA4obSnJfEpJOjvMdt9Qz0nET9SDil1vrv1fFweyMfbwotpy0UZSumXsPY9qDhK0_pqhRWxDCQCnF3sVQQ01QDvQwgLyZNJW7_ahS9tLSPu7nD5q8URA-iJLunxaXw4W-8GdRSdvk28b8I4wkilvaDW9v0MAt-Jb_CDr0nK97KS5lSUgabewuEvHJIWLBhgquQbwt45EuPKIB11qVVMXmRSFsek54-BXhA8siQaZo4hIT8xCJZf4hBkWoW9NtetxLBjAe-zpb7mxfdVePTSVrf7TKGsX-qDnk", $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+gsap.registerPlugin(Flip); gsap.ticker.lagSmoothing(200, 33);
+// What's ticked, added or put off is kept in this browser only.
+const mine = (() => { try { return JSON.parse(localStorage.getItem('todo-mine')) ?? {}; } catch { return {}; } })(); mine.done ??= {}; mine.added ??= []; mine.last ??= [];
 const keep = () => { try { localStorage.setItem('todo-mine', JSON.stringify(mine)); } catch {} };
-const el = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches, shown = {}; // shown: which of a branch's folds is open
-let list, opened, fresh = true;
-const isDone = (x) => x.id in mine.done, day = () => new Date().toDateString(), doneToday = (x) => isDone(x) && new Date(mine.done[x.id]).toDateString() === day();
-const stepsOf = (b) => [...b.steps, ...mine.added.filter((x) => (x.branch ?? 'website') === b.id)];
-/** A branch's open steps in order. What the owner moved up comes first, and what they put off comes last. A step for a later date waits for it. */
-const openOf = (b) => { const at = ({ id }) => (mine.first.includes(id) ? mine.first.indexOf(id) - 999 : mine.last.indexOf(id) + 1); return stepsOf(b).filter((x) => !isDone(x)).sort((x, y) => at(x) - at(y)); };
-const waits = (x) => x.from && new Date(`${x.from}T00:00`) > new Date();
-/** Today is one step from each branch, picked when the day starts and kept until it's over. */
-const pick = (b) => (openOf(b).find((x) => x.from && !waits(x)) ?? openOf(b).find((x) => !waits(x)))?.id;
+const el = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; }, NS = 'http://www.w3.org/2000/svg';
+const check = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 20 20'); s.innerHTML = '<path d="M4 11l4 4 8-10"/>'; return s; };
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, T = (s) => (still ? 0 : s), BG = '#150f26';
+const day = () => new Date().toDateString(), isDone = (x) => x.id in mine.done, today = (x) => isDone(x) && new Date(mine.done[x.id]).toDateString() === day(), waits = (x) => x.from && new Date(`${x.from}T00:00`) > new Date();
+let list, tracks;
+
+/* The list */
+// An added step goes in the topic it was added to, or in "Other" if that topic is gone.
+const gather = () => list.branches.map((b) => {
+  const topics = b.topics.map((t) => ({ ...t, steps: [...t.steps, ...mine.added.filter((x) => x.topic === t.id)] })), known = new Set(list.branches.flatMap((c) => c.topics.map((t) => t.id)));
+  const loose = mine.added.filter((x) => !known.has(x.topic) && (x.branch ?? 'website') === b.id); if (loose.length) topics.push({ id: `other-${b.id}`, name: 'Other', steps: loose }); return { ...b, topics };
+});
+const stepsOf = (b) => b.topics.flatMap((t) => t.steps), finished = (t) => t.steps.every(isDone);
+/** Today is one step from each branch. It's picked when the day starts and stays until tomorrow. Steps in a topic go in order, and a step with a date comes first on that day. */
+const nexts = (b) => b.topics.map((t) => t.steps.find((x) => !isDone(x))).filter((x) => x && !waits(x));
+const pick = (b) => { const open = nexts(b); return (open.find((x) => x.from) ?? open.find((x) => !mine.last.includes(x.id)) ?? open[0])?.id; };
 const plan = () => {
-  const order = JSON.stringify(list.branches.map((b) => b.steps.map((x) => x.id)));
-  if (mine.day?.date !== day() || !mine.day.by) mine.day = { date: day(), order, by: {} };
-  for (const b of list.branches) { const now = stepsOf(b).find((x) => x.id === mine.day.by[b.id]); if (!now || (mine.day.order !== order && !isDone(now))) mine.day.by[b.id] = pick(b); }
-  mine.day.order = order; keep();
+  const order = JSON.stringify(list.branches.map((b) => b.topics.map((t) => t.steps.map((x) => x.id)))); if (mine.day?.date !== day() || !mine.day.by) { mine.day = { date: day(), order, by: {} }; mine.last = []; }
+  for (const b of gather()) { const x = stepsOf(b).find((y) => y.id === mine.day.by[b.id]); if (!x || (mine.day.order !== order && !isDone(x))) mine.day.by[b.id] = pick(b); } mine.day.order = order; keep();
 };
-const tick = (x, b) => { const was = heads[b.id]; if (isDone(x)) delete mine.done[x.id]; else mine.done[x.id] = Date.now(); opened = undefined; keep(); draw(); if (isDone(x)) pulse(b.id, was); };
-const step = (x, b, { today, start } = {}) => {
-  const done = isDone(x), open = !done && (opened === undefined ? start : opened === x.id), li = el('li', { className: `step${today ? ' today' : ''}${done ? ' did' : ''}${start ? ' start' : ''}` });
-  const dot = el('button', { type: 'button', className: 'dot', onclick: () => tick(x, b) }); dot.setAttribute('role', 'checkbox'); dot.setAttribute('aria-checked', done); dot.setAttribute('aria-label', x.text);
-  const name = el('button', { type: 'button', className: 'name', onclick: () => { opened = open ? null : x.id; draw(); } }); if (waits(x)) name.append(el('span', { className: 'when' }, x.when), ' '); name.append(x.text); name.setAttribute('aria-expanded', !!open);
-  li.append(dot); if (today) li.append(el('span', { className: 'flag' }, done ? 'Done today' : start ? 'Start here' : 'Today')); li.append(name);
-  if (!open) return li;
-  if (x.more || x.url) { const p = el('p', { className: 'more' }, x.more ? `${x.more} ` : ''); if (x.url) p.append(el('a', { href: x.url, target: '_blank', rel: 'noopener' }, x.link)); li.append(p); }
-  const does = el('div', { className: 'does' }, el('button', { type: 'button', className: 'yes', onclick: () => tick(x, b) }, 'Done'));
-  if (today && openOf(b).some((y) => y !== x && !waits(y))) does.append(el('button', { type: 'button', className: 'quiet', onclick: () => { mine.first = mine.first.filter((i) => i !== x.id); mine.last = [...mine.last.filter((i) => i !== x.id), x.id]; mine.day.by[b.id] = pick(b); opened = undefined; keep(); draw(); } }, 'Not today'));
-  if (!today) does.append(el('button', { type: 'button', className: 'quiet', onclick: () => { mine.last = mine.last.filter((i) => i !== x.id); mine.first = [x.id, ...mine.first.filter((i) => i !== x.id)]; mine.day.by[b.id] = x.id; opened = x.id; keep(); draw(); } }, 'Do it today'));
-  li.append(does); return li;
+
+/* The page. It's built once, and after that only changes, so everything can move to its new place. */
+const grow = (e, open) => { gsap.to(e, { height: open ? 'auto' : 0, autoAlpha: open ? 1 : 0, duration: T(open ? 0.5 : 0.36), ease: open ? 'power3.out' : 'power3.inOut', overwrite: true }); moving(0.6); };
+const build = () => {
+  plan(); $('#branches').replaceChildren(); $('#map').replaceChildren(); const was = tracks;
+  tracks = gather().map((b, i) => {
+    const box = el('section', { className: 'branch' }, el('h2', {}, b.name)), ol = el('ol'), tr = { b, i, box, ol, head: 0, topics: [] }; box.dataset.id = b.id; box.style.setProperty('--color', b.color); box.style.setProperty('--dim', gsap.utils.interpolate(BG, b.color, 0.38));
+    tr.topics = b.topics.map((t) => {
+      const o = { t, tr, open: false, head: 0, rows: [] }, steps = el('ol'); o.steps = el('div', { className: 'steps', id: `s-${t.id}` }, steps); o.sub = el('div', { className: 'sub' }); o.btn = el('button', { type: 'button', className: 'head', onclick: () => toggle(o) }, el('b', {}, t.name)); o.btn.setAttribute('aria-controls', o.steps.id);
+      o.stop = el('i', { className: 'stop' }, check()); o.li = el('li', { className: 'topic' }, o.stop, o.btn, o.sub, o.steps); o.li.dataset.topic = t.id;
+      o.sub.onclick = () => toggle(o); o.sub.style.cursor = 'pointer';
+      o.rows = t.steps.map((x) => { const r = { x }; r.dot = el('button', { type: 'button', className: 'dot', onclick: () => tick(o, r) }, check()); r.dot.setAttribute('role', 'checkbox'); r.dot.setAttribute('aria-label', x.text);
+        r.name = el('button', { type: 'button', className: 'name', onclick: () => { o.reading = o.reading === r ? null : r; show(o); } }); r.more = el('div', { className: 'more' }); r.li = el('li', { className: 'step' }, r.dot, r.name, r.more); steps.append(r.li); return r; });
+      const input = el('input', { placeholder: 'Add a step', maxLength: 200 }); input.setAttribute('aria-label', `Add a step to ${t.name}`);
+      steps.append(el('li', {}, el('form', { onsubmit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text) return; mine.added.push({ id: `mine-${Date.now()}`, text, topic: t.id, branch: b.id }); keep(); build(); } }, input, el('button', { className: 'quiet' }, 'Add'))));
+      ol.append(o.li); return o;
+    });
+    const fold = (text, items) => { const e = el('ul', { className: 'list' }, ...items.map((s) => el('li', {}, s))), a = el('button', { type: 'button', className: 'quiet' }, text); a.setAttribute('aria-expanded', false); return [a, e]; };
+    const before = [...b.done, ...b.topics.filter((t) => finished(t) && !t.steps.some(today)).map((t) => t.name)], folds = [fold(`${b.ideas.length} ideas`, b.ideas), fold(`${before.length} finished`, before)]; folds.forEach(([a]) => { a.onclick = () => folds.forEach(([c, e]) => { const on = c === a && c.getAttribute('aria-expanded') !== 'true'; c.setAttribute('aria-expanded', on); grow(e, on); }); });
+    tr.end = el('i'); const goal = el('div', { className: 'goal' }, tr.end, el('b', {}, b.goal)); if (b.count) goal.append(el('div', { className: 'count' }, ...Array.from({ length: b.count[1] }, (_, n) => el('u', { className: n < b.count[0] ? 'on' : '' }))), el('small', {}, `${b.count[0]} of ${b.count[1]} ${b.unit}`));
+    box.append(ol, el('div', { className: 'folds' }, ...folds.map(([a]) => a)), ...folds.map(([, e]) => e), goal); $('#branches').append(box);
+    const path = (c, stroke) => { const p = document.createElementNS(NS, 'path'); if (c) p.setAttribute('class', c); p.setAttribute('stroke', stroke); $('#map').append(p); return p; }, dim = box.style.getPropertyValue('--dim');
+    tr.topics.forEach((o) => { o.p1 = path('side', dim); o.p2 = path('side', b.color); }); tr.p1 = path('', dim); tr.p2 = path('', b.color); return tr;
+  });
+  refresh(true); for (const tr of was ?? []) for (const o of tr.topics) if (o.open) { const n = tracks.flatMap((x) => x.topics).find((p) => p.t.id === o.t.id); if (n) toggle(n, true); }
+  // dim lines under every bright one
+  $('#map').prepend(...tracks.flatMap((tr) => [tr.p1, ...tr.topics.map((o) => o.p1)]));
 };
-const draw = () => {
-  plan();
-  const today = list.branches.map((b) => stepsOf(b).find((x) => x.id === mine.day.by[b.id])).filter(Boolean), left = today.filter((x) => !isDone(x)), start = left[0];
-  $('#top h1').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  $('#top p').textContent = !left.length ? 'That’s today done. Anything more is a bonus.' : left.length === today.length ? `${today.length} steps today, one on each branch.` : `${today.length - left.length} of ${today.length} done today.`;
-  $('#branches').replaceChildren(...list.branches.map((b) => {
-    const now = today.find((x) => x.id === mine.day.by[b.id]), all = stepsOf(b), also = all.filter((x) => doneToday(x) && x !== now).sort((x, y) => mine.done[x.id] - mine.done[y.id]), before = all.filter((x) => isDone(x) && !doneToday(x)), rest = openOf(b).filter((x) => x !== now);
-    const box = el('section', { className: 'branch' }, el('h2', {}, b.name)), steps = el('ol'); box.style.setProperty('--color', b.color); box.dataset.id = b.id;
-    const fold = (id, text, className = 'quiet') => { const e = el('button', { type: 'button', className, onclick: () => { shown[b.id] = shown[b.id] === id ? undefined : id; draw(); } }, text); e.setAttribute('aria-expanded', shown[b.id] === id); return e; };
-    box.append(fold('done', `${before.length + b.done.length} finished`, 'quiet past'));
-    if (shown[b.id] === 'done') box.append(el('ul', { className: 'list' }, ...b.done.map((t) => el('li', {}, t))), el('ol', {}, ...before.map((x) => step(x, b))));
-    let part; const add = (x, how) => { if (x.part && x.part !== part) steps.append(el('li', { className: 'part' }, x.part)); part = x.part; steps.append(step(x, b, how)); };
-    also.forEach((x) => add(x)); if (now) add(now, { today: true, start: now === start }); rest.slice(0, shown[b.id] === 'more' ? undefined : 3).forEach((x) => add(x)); box.append(steps);
-    const folds = el('div', { className: 'folds' }); if (rest.length > 3) folds.append(fold('more', shown[b.id] === 'more' ? 'Show less' : `${rest.length - 3} more`)); folds.append(fold('ideas', `${b.ideas.length} ideas`), fold('add', 'Add a step')); box.append(folds);
-    if (shown[b.id] === 'ideas') box.append(el('ul', { className: 'list' }, ...b.ideas.map((t) => el('li', {}, t))));
-    if (shown[b.id] === 'add') { const i = el('input', { placeholder: 'What’s the step?', maxLength: 200 }); i.setAttribute('aria-label', `Add a step to ${b.name}`); box.append(el('form', { onsubmit: (e) => { e.preventDefault(); const text = i.value.trim(); if (!text) return; const id = `mine-${Date.now()}`; mine.added.push({ id, text, branch: b.id }); mine.first.push(id); shown[b.id] = undefined; keep(); draw(); } }, i, el('button', { className: 'quiet' }, 'Add'))); setTimeout(() => i.focus({ preventScroll: true })); }
-    const goal = el('div', { className: 'goal' }, el('i', { className: 'ring' }), el('b', {}, b.goal)); if (b.count) goal.append(el('div', { className: 'count' }, ...Array.from({ length: b.count[1] }, (_, i) => el('i', { className: i < b.count[0] ? 'on' : '' }))), el('small', {}, `${b.count[0]} of ${b.count[1]} ${b.unit}`));
-    box.append(goal); return box;
-  })); lines();
+/** Everything that depends on what's ticked. */
+const refresh = (now) => {
+  const all = tracks.map((tr) => { const x = stepsOf(tr.b).find((y) => y.id === mine.day.by[tr.b.id]); return x; }), some = all.filter(Boolean), did = some.filter(isDone).length;
+  $('#top p').textContent = !some.length ? 'Nothing left. Add a step to any topic.' : did === some.length ? 'That’s today done. Anything more is a bonus.' : did ? `${did} of ${some.length} done today.` : `${some.length} steps today, one on each line.`;
+  tracks.forEach((tr, n) => {
+    const step = all[n], rank = (o) => (finished(o.t) ? 0 : o.t.steps.includes(step) ? 1 : 2), order = [...tr.topics].sort((a, b) => rank(a) - rank(b)), shown = order.filter((o) => !finished(o.t) || o.open || o.t.steps.some(today));
+    const before = now ? null : Flip.getState(tr.topics.map((o) => o.li)); tr.topics.forEach((o) => { o.li.hidden = !shown.includes(o); }); order.forEach((o) => tr.ol.append(o.li)); tr.shown = shown;
+    if (before) Flip.from(before, { duration: T(0.55), ease: 'power3.inOut' });
+    const at = shown.findIndex((o) => !finished(o.t)), head = at < 0 ? shown.length : at; now ? (tr.head = head) : gsap.to(tr, { head, duration: T(0.7), ease: 'power2.inOut', overwrite: true });
+    shown.forEach((o, k) => {
+      const over = finished(o.t), left = o.t.steps.filter((x) => !isDone(x)), has = o.t.steps.includes(step); o.li.classList.toggle('over', over); o.li.classList.toggle('now', k === at);
+      o.sub.replaceChildren(...(over ? ['Done today'] : has && !isDone(step) ? [el('span', {}, 'Today '), step.text] : has ? [el('span', {}, 'Done today '), el('s', {}, step.text)] : left[0] && waits(left[0]) ? [el('span', {}, left[0].when)] : [`${left.length} ${left.length === 1 ? 'step' : 'steps'}`]));
+      const next = o.rows.findIndex((r) => !isDone(r.x)), h = next < 0 ? o.rows.length : next; now ? (o.head = h) : gsap.to(o, { head: h, duration: T(0.5), ease: 'power2.inOut', overwrite: true });
+      o.rows.forEach((r) => {
+        const d = isDone(r.x), mark = r.x === step && !d ? 'Today ' : waits(r.x) && !d ? `${r.x.when} ` : ''; r.li.classList.toggle('did', d); r.dot.setAttribute('aria-checked', d); r.name.replaceChildren(...(mark ? [el('em', {}, mark)] : []), el('span', {}, r.x.text));
+        const p = el('p', {}, r.x.more ? `${r.x.more} ` : ''); if (r.x.url) p.append(el('a', { href: r.x.url, target: '_blank', rel: 'noopener' }, r.x.link)); r.more.replaceChildren(...(r.x.more || r.x.url ? [p] : []));
+        if (!d && r.x === step && nexts(tr.b).some((y) => !o.t.steps.includes(y))) r.more.append(el('button', { type: 'button', className: 'quiet', onclick: () => { mine.last = [...mine.last.filter((i) => i !== step.id), step.id]; change(tr, pick({ topics: tr.b.topics.filter((t) => t !== o.t) })); } }, 'Not today'));
+        if (!d && r.x !== step) r.more.append(el('button', { type: 'button', className: 'quiet', onclick: () => { mine.last = mine.last.filter((i) => i !== r.x.id); change(tr, r.x.id); } }, 'Do it today'));
+      });
+    });
+  }); moving(0.9);
 };
-// The graph: one line splits into a branch for each column, and they all merge again. Bright up to today's step, dimmer after it.
-const NS = 'http://www.w3.org/2000/svg', svg = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; }, heads = {}, routes = {};
-const lines = () => {
-  const box = $('#tree').getBoundingClientRect(), mid = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2 - box.x, r.y + r.height / 2 - box.y]; }, [tx, y0] = mid($('#top i')), [, y1] = mid($('#end i')), g = $('#lines'), defs = svg('defs', {}); g.replaceChildren(defs);
-  const from = $('#top').getBoundingClientRect().bottom - box.y + 8, first = $('.branch').getBoundingClientRect().y - box.y, to = $('#end').getBoundingClientRect().y - box.y, last = $('#branches').getBoundingClientRect().bottom - box.y - parseFloat(getComputedStyle($('#branches')).paddingBottom) + 10;
-  list.branches.forEach((b) => {
-    const e = $(`[data-id=${b.id}]`), x = mid($('.ring', e))[0], a = first - 6, z = Math.max(last, to - 130), m1 = (from + a) / 2, m2 = (z + to) / 2;
-    const d = `M${tx} ${y0}V${from}C${tx} ${m1} ${x} ${m1} ${x} ${a}V${z}C${x} ${m2} ${tx} ${m2} ${tx} ${to}V${y1}`, id = `g-${b.id}`, fade = svg('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: 0, y2: box.height });
-    for (const [y, c] of [[from, '#f1edfb'], [(from + a) / 2, b.color], [(z + to) / 2, b.color], [to, '#f1edfb']]) fade.append(svg('stop', { offset: y / box.height, 'stop-color': c })); defs.append(fade);
-    const path = (c) => svg('path', { d, class: c, stroke: `url(#${id})` }), ahead = path('ahead'); g.append(ahead); const whole = ahead.getTotalLength(), today = $('.today .dot', e) ?? $('.step .dot', e) ?? $('.ring', e), y = mid(today)[1];
-    let lo = 0, hi = whole; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (ahead.getPointAtLength(m).y < y) lo = m; else hi = m; } heads[b.id] = lo; routes[b.id] = ahead;
-    for (const c of ['glow', 'line']) { const p = path(c); p.setAttribute('stroke-dasharray', `${lo} ${whole + 9}`); g.append(p); if (fresh && !still) p.animate({ strokeDasharray: [`0 ${whole + 9}`, `${lo} ${whole + 9}`] }, { duration: 900, easing: 'cubic-bezier(.3,0,.2,1)' }); }
-    if (fresh && !still) ahead.animate({ strokeDasharray: [`0 ${whole + 9}`, `${whole} ${whole + 9}`] }, { duration: 1700, easing: 'cubic-bezier(.4,0,.2,1)' });
-  }); fresh = false;
+const change = (tr, id) => { mine.day.by[tr.b.id] = id; keep(); refresh(); };
+const show = (o) => o.rows.forEach((r) => { const on = o.reading === r && !isDone(r.x); r.name.setAttribute('aria-expanded', on); grow(r.more, on); });
+/** Opens a topic into its steps, and closes the others on that line. */
+const toggle = (o, at = false) => {
+  const on = at || !o.open; if (on) o.tr.topics.forEach((p) => { if (p !== o && p.open) toggle(p); }); o.open = on; o.li.classList.toggle('open', on); o.btn.setAttribute('aria-expanded', on); grow(o.steps, on); grow(o.sub, !on);
+  if (on && !at) { o.reading = o.rows.find((r) => r.x.id === mine.day.by[o.tr.b.id] && !isDone(r.x)) ?? null; o.rows.forEach((r) => gsap.set(r.more, { height: r === o.reading ? 'auto' : 0, autoAlpha: r === o.reading ? 1 : 0 })); gsap.from(o.rows.map((r) => r.li), { x: -14, autoAlpha: 0, duration: T(0.4), stagger: T(0.045), delay: T(0.06), ease: 'power3.out', clearProps: 'all' }); }
 };
-/** A finished step sends a light down its branch and into the main line. */
-const pulse = (id, from) => {
-  if (still) return; const began = performance.now(), color = list.branches.find((b) => b.id === id).color, light = svg('circle', { r: 7, fill: color, style: `filter:drop-shadow(0 0 9px ${color}) drop-shadow(0 0 18px ${color})` });
-  const go = (now) => { const t = Math.min(1, (now - began) / 1300), path = routes[id], p = path.getPointAtLength(from + (path.getTotalLength() - from) * t * t * (3 - 2 * t)); if (!light.isConnected) $('#lines').append(light); light.setAttribute('cx', p.x); light.setAttribute('cy', p.y); if (t < 1) requestAnimationFrame(go); else { light.remove(); $('#end i').animate({ background: [color, '#150f26'], boxShadow: [`0 0 40px 10px ${color}`, `0 0 0 0 ${color}00`] }, 900); } }; requestAnimationFrame(go);
+const tick = (o, r) => {
+  const done = !isDone(r.x); if (done) mine.done[r.x.id] = Date.now(); else delete mine.done[r.x.id]; keep(); if (o.reading === r) o.reading = null; refresh(); show(o);
+  if (done) { gsap.fromTo(r.dot, { scale: 0.6 }, { scale: 1, duration: T(0.7), ease: 'elastic.out(1,.45)' }); if (finished(o.t)) gsap.delayedCall(T(0.55), () => { if (!finished(o.t)) return; if (o.open) toggle(o); gsap.delayedCall(T(0.3), () => train(o)); }); }
+};
+
+/* The map: three lines run side by side, split, and come back together. An open topic gets a side track through its steps. */
+const turn = (x0, y, x1, most) => { const d = Math.sign(x1 - x0), r = Math.min(most, Math.abs(x1 - x0) / 2); return d ? `V${y - r}Q${x0} ${y} ${x0 + d * r} ${y}H${x1 - d * r}Q${x1} ${y} ${x1} ${y + r}` : ''; };
+const along = (ys, n) => { const a = Math.min(Math.floor(n), ys.length - 1), b = Math.min(a + 1, ys.length - 1); return ys[a] + (ys[b] - ys[a]) * (n - a); };
+let until = 0; const moving = (s) => { until = Math.max(until, performance.now() + T(s) * 1000 + 120); map(); };
+const map = () => {
+  const box = $('#tree').getBoundingClientRect(), mid = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2 - box.x, r.y + r.height / 2 - box.y]; }, [cx, y0] = mid($('#top .cap')), [, y1] = mid($('#end .cap')), wide = innerWidth > 960, rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const split = $('.branch').getBoundingClientRect().y - box.y - (wide ? 52 : 34), join = $('#end').getBoundingClientRect().y - box.y - (wide ? 52 : 34);
+  for (const tr of tracks) {
+    const sx = cx + (tr.i - 1) * 9, lx = mid(tr.end)[0], r = wide ? 26 : 14, start = `M${sx} ${y0}${turn(sx, split, lx, r)}`, end = `${turn(lx, join, sx, r)}V${y1}`; tr.route = start + end; tr.p1.setAttribute('d', tr.route);
+    const ys = [...tr.shown.map((o) => mid(o.stop)[1]), mid(tr.end)[1]]; let y = along(ys, tr.head); const cur = tr.shown[Math.round(tr.head)];
+    for (const o of tr.topics) {
+      const s = o.steps.getBoundingClientRect(), a = s.y - box.y + 7, b = s.bottom - box.y - 7; if (o.li.hidden || s.height < 16) { o.p1.setAttribute('d', ''); o.p2.setAttribute('d', ''); continue; }
+      const tx = lx + (wide ? 3.2 * rem : 0), stepY = Math.min(along([...o.rows.map((q) => mid(q.dot)[1]), b], o.head), b);
+      if (!wide) { o.p1.setAttribute('d', ''); o.p2.setAttribute('d', ''); if (o === cur && y < stepY) y = stepY; continue; } // on a phone the steps sit on the line itself
+      const c = Math.min(14, (b - a) / 2), out = `M${lx} ${a - c}${turn(lx, a, tx, c)}`; o.p1.setAttribute('d', `${out}${turn(tx, b, lx, c)}`); o.p2.setAttribute('d', o.head === o.rows.length ? `${out}${turn(tx, b, lx, c)}` : o === cur ? `${out}V${Math.max(a + c, stepY)}` : '');
+      if (o === cur) y = Math.max(y, a - c);
+    }
+    tr.p2.setAttribute('d', tr.head > ys.length - 1.01 ? tr.route : `${start}V${y}`);
+  }
+};
+gsap.ticker.add(() => { if (performance.now() < until) map(); });
+/** A finished topic sends a train down its line and into the business. */
+const train = (o) => {
+  if (still) return; const { tr } = o, from = o.stop.getBoundingClientRect().y - $('#tree').getBoundingClientRect().y, p = document.createElementNS(NS, 'path'); map(); p.setAttribute('d', tr.route); p.setAttribute('stroke', '#f4f1fb'); p.setAttribute('stroke-linecap', 'round'); $('#map').append(p);
+  const whole = p.getTotalLength(); let lo = 0, hi = whole; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (p.getPointAtLength(m).y < from) lo = m; else hi = m; } const at = { n: lo };
+  gsap.to(at, { n: whole, duration: 1.5, ease: 'power2.inOut', onUpdate: () => { const size = Math.min(46, whole - at.n, at.n - lo); p.setAttribute('stroke-dasharray', `0 ${Math.max(0, at.n - size)} ${size} ${whole}`); }, onComplete: () => { p.remove(); gsap.fromTo('#end .cap', { scale: 1.35, backgroundColor: tr.b.color }, { scale: 1, backgroundColor: BG, duration: 0.9, ease: 'elastic.out(1,.5)' }); } });
+};
+/** Once, when the page opens: the lines are drawn and each stop pops in as its line gets there. */
+const arrive = () => {
+  if (still || document.hidden) return; map(); const top = $('#tree').getBoundingClientRect(); const draw = (p, t) => { const n = p.getTotalLength(); gsap.fromTo(p, { strokeDasharray: `0 ${n + 50}` }, { strokeDasharray: `${n} ${n + 50}`, duration: t, ease: 'power1.inOut', onComplete: () => gsap.set(p, { clearProps: 'strokeDasharray' }) }); };
+  tracks.forEach((tr) => { draw(tr.p1, 1.5); draw(tr.p2, 0.8); }); $$('.stop,.goal i,.cap').forEach((e) => gsap.from(e, { scale: 0, duration: 0.6, delay: (1.25 * (e.getBoundingClientRect().y - top.y)) / top.height, ease: 'back.out(2.2)', clearProps: 'scale,transform' }));
 };
 const start = async () => {
   try {
     const raw = bytes(LOCKED), key = await crypto.subtle.importKey('raw', bytes(location.hash.slice(1)), 'AES-GCM', false, ['decrypt']);
     list = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12))));
   } catch { $('#locked').hidden = false; return; }
-  $('#end h2').textContent = list.goal.name; $('#end p').textContent = list.goal.text; $('#page').hidden = false; draw();
-  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; lines(); } }); document.fonts.ready.then(lines);
-  addEventListener('visibilitychange', () => { if (!document.hidden && mine.day.date !== day()) draw(); });
+  const date = () => { $('#top h1').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); }; date();
+  $('#end h2').textContent = list.goal.name; $('#end p').textContent = list.goal.text; await document.fonts.load('500 20px Map').catch(() => {}); $('#page').hidden = false; build(); arrive();
+  addEventListener('resize', () => moving(0.1)); addEventListener('visibilitychange', () => { if (!document.hidden && mine.day.date !== day()) { date(); build(); } });
 };
 addEventListener('hashchange', () => location.reload()); start();
 </script></body></html>
