@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>To-Do</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' fill='%23adff86' stroke='%23000' stroke-width='3'/><path d='M9 17l5 5 9-12' fill='none' stroke='%23000' stroke-width='4'/></svg>">
+<style>
+@font-face{font-family:Hand;src:url(hand.woff2) format("woff2");font-weight:100 500;font-display:block}
+@font-face{font-family:Hand;src:url(hand-bold.woff2) format("woff2");font-weight:600 900;font-display:block}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:#000;font:1.3rem/1.35 Hand,system-ui,sans-serif;overflow-wrap:break-word}
+main{max-width:38rem;margin:auto;padding:1.75rem 1.1rem 5rem}
+h1{font-size:2.5rem;line-height:1.1;margin:0 0 1.5rem}
+h2{font-size:1.65rem;margin:2.6rem 0 .7rem}h3{font-size:1.3rem;margin:1.1rem 0 .2rem}
+ul,ol{list-style:none;margin:0;padding:0}p{margin:0}
+a{color:#2b47e5}:focus-visible{outline:3px solid #2b47e5;outline-offset:2px}
+li{display:grid;grid-template-columns:auto 1fr auto;gap:0 .8rem;align-items:start;padding:.55rem 0}
+li b{display:block;font-weight:600}small{display:block;font-size:1.1rem;color:#555}small a{white-space:nowrap}
+input[type=checkbox]{appearance:none;width:1.75rem;height:1.75rem;margin:.05rem 0 0;border:3px solid #000;background:#fff;cursor:pointer;display:grid;place-items:center}
+input[type=checkbox]:hover{background:#d5ffc2}input[type=checkbox]:checked{background:#adff86}
+input[type=checkbox]:checked::after{content:"";width:.5rem;height:.9rem;border:solid #000;border-width:0 3px 3px 0;rotate:42deg;translate:0 -.1rem}
+#next li{border:3px solid #000;padding:.95rem 1rem;margin-bottom:.8rem;box-shadow:0 5px 0 #000;background:#fff}
+#next li:first-child{background:#bbeaff}#next b{font-size:1.5rem;line-height:1.2}#next small{color:#222;margin-top:.15rem}
+#dates .when{font-weight:600;border:3px solid #000;background:#f19eff;padding:.1rem .6rem;white-space:nowrap}
+details{border-top:3px solid #000;margin-top:0}details:last-of-type{border-bottom:3px solid #000}.folds{margin-top:3rem}
+summary{cursor:pointer;font-size:1.45rem;font-weight:600;padding:.7rem 0;list-style:none;display:flex;justify-content:space-between}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.7rem;line-height:1}details[open] summary::after{content:"–"}summary:hover{color:#2b47e5}
+details>div{padding-bottom:1.2rem}.plain li{display:block;padding:.15rem 0}
+button{font:inherit;cursor:pointer;border:3px solid #000;background:#fff;color:#000;min-height:2.75rem;padding:.1rem .8rem}button:hover{background:#bbeaff}
+.up{font-size:1.1rem;min-height:2.3rem;white-space:nowrap}
+form{display:flex;gap:.6rem;margin-top:.8rem}form input{flex:1;font:inherit;border:3px solid #000;border-radius:0;padding:.1rem .7rem;min-height:2.75rem;background:#fff;color:#000}
+#finished b{font-weight:400}.empty{color:#555}footer{margin-top:1.5rem;font-size:1.05rem;color:#555}
+</style></head><body><main id="locked" hidden><h1>To-Do</h1><p>Open this page with your private link.</p></main>
+<main id="page" hidden><h1>To-Do</h1>
+<section aria-labelledby="h-next"><h2 id="h-next" style="margin-top:0">Do Next</h2><ol id="next"></ol></section>
+<section id="s-decide" aria-labelledby="h-decide"><h2 id="h-decide">Needs Your Answer</h2><ul id="decide"></ul></section>
+<section id="s-dates" aria-labelledby="h-dates"><h2 id="h-dates">Coming Up</h2><ul id="dates"></ul></section>
+<div class="folds">
+<details id="d-later"><summary>After That</summary><div><ol id="later"></ol><form><input aria-label="Add a to-do" placeholder="Add a to-do" maxlength="200"><button>Add</button></form></div></details>
+<details><summary>Ideas for Someday</summary><div id="ideas"></div></details>
+<details id="d-done"><summary>Done</summary><div><ul id="finished"></ul><ul id="before" class="plain"></ul></div></details>
+</div><footer id="foot"></footer></main>
+<script>
+const LOCKED = "DMNtEOpEzCxppcNzkcj014_PvT6-Zq5dAxwXmylj0eyi6ehAcSS1Ss2PjRsTFvt4TcLWnNCjR2LNCrsOFs5bZyOyEnIsQnODfk2Adn7JWtx6ZFyCwuwtkpDUE5oVntTTsD3zMEuPrGrQOBfzLzKSGEAvUhTTRUMT2cRe0vS527hY4IEMAYIlY5_HLxRuvgbem5OYPmCZi3z9sBj7eBgrzq661WQQwSFTbP5GWhcKck332S-RScf9T88u5If5d73m3xmFZuan-8xx6cl3NdVwH2WaK8MP2LdBHu4zWthNfovucy0wg30yAiHsfNpptEvnbMHpsxL7ro3kaKPRiZFQ9oY-Ib-aMw2J_M2rnUdiac3lDBAnU8VcS-uKPU5u-EYns3Jpjy6m_CvrAPULcEEXxs5fTGodrcMhz-gJmpNdJ3djqKhe1sScMP1_0k3BoYSXs9cczc5THqJezvEosmt_m1j_sVW_Xvlo6JXoZkLeRgin1ZrsHRKEeYbXpeiDvV6y6fI7_ZX9QyPBeZwloi6oissb0SVQ06D_0OsxZg-dS2-l-hrau_1CE9lqNsxU4aUq-4PT8ZP8vaeNlzaYk6MRFo3p5F7SUtmh-VUIqrOVp27k3fWGyXdaktzEojc4XVZWx-8SU3ZSu3rlIwuE0XCusPh3MkvSq5Bcj6lk49hmeLzgFX5jrzOYdgAFAuleXmxjNIxM_rtdCCVsG5mo5NouJUtCCXuWwcW5_Hn74l3Tf5Uo2wUc8NTfnXE6EIczS7x0_v8KIJONfMvIWpLluwqjLXWAh7EDOFlcU51iNnM6okr-XtxBtJUjdDjWHAYhJrCPd9mTK-FqNqXkhz6o-WP38vfxxHg0yZM4BgxPfvTQ500nhA3ufXYBAvKT3c_43JJNA76UhsPcYAJqh_WdZlEmjw6a0aB7WZuc6und7Y7aFyfY7_qZF-zEeKjCSjnVNLJ35Qvd8nVpKLeeY5VlcN_xfLohsf7pAXSDUYj7qd-v1dPd7-YRKDYzh8QJKIJ3KTuje-rdCNawboGFpbhUE06U_4gwMgOaLRe35VDPLKM9TlVoRo7ToFxHuheDvAlTSNN51LbAaSZysAQp-jd1esdF9VV0YTY4ajnrPpcJFjshfMyinwFBzCTn6Nt87SGQNpC5xmajJZJNDxOyja20HxxwdrmzWCSUQT0STXGOF_99c1V_7oSv1rzRKgksabErA0vLlSL1RC4homQef3skM9yagCs-9oSoADm2cF3Pb36H0qckPGK0C_nXhbfsarykrnjo7XiYXz7hD0RCu7FmiElZTXMaw9Zp7GVR6EzuVUmZ2pNyCpLPu7vW31oDi4Kle219gcimEpM1O9t6kkg8UPS5Uf6t3y20MvkwBxTja6Yi2EQp7r0sQ6Lt6kabMFU-IidTBSWXbzWwIPzYN34Fu-q1CnFy_eQnVYPqg9wj2HfEv57iYW9YIdEzuOnOkBv12vdnHLE48FOJ4kTmw4UvJvqyqtp2iQgI9rXNq13w2tr60MMsI-RgPkb2tnJMSjVJ7tUpZ_x8A7coN7VIdfNtyeW_0sQ6PT7SiPspjdY1z6RKY78hGpdnAImGpkPErU4P_v7_amF_zl1l_0x1Bfi-l2ZT6eO5C4IyfuFe7zZ8CgNu8Rp0ogx_zMeoFbt6I_I3rbyMqRpbo67OblGkk47moAXqtVBs9jU59zsfsrmMhCHN9jsMTrXB6-hzuonEhvXG_kHSOwjOuoext49Ea_8uJixkyZHU0dZPghfUskuIXRyXoUFhmcIi8NjYc-z9LLoVxTAsBlNXgRp439BIVSq_7UdmJTtKjDy1pQVRYFQlmi7VSoad_M9Suve-Ydg8hU1NBl6PDQT3Jku-5b6YJo4y-FOMn1WLauCtucST4XjsxhE9-kSkjdgkAekbCVHhijSZWiNT7WsUmjpDDKtJOh0oJhEQlaYkoYhSk3Ivpduf5iov5tKbtvDw5L6i-2uEtt3zSjVD-cZ4hgv99LdLoIFQ1CiXabGi4Lvk8ZT8V3HHQPo2u5JprXur6CHcPTSqUHBEvFol2mCKBPMGpTv-me88Skh6Cod8ZqmiUQ0QNLaJWM1sjiS82gMK_9eoEpwIYv3K_OqC-UM5fK5nE0n6OYVK6mHW0uZjoddmn8AJwx8i5R1z1zrAAaAdbSVSJBIj2c5b3u5L2FgO-29FX2f373v20OOajkz2KRMbfp2D2ywxgZ6FWad_A_3hYkUzTtc9qSwJkuR0Eqv6jSOl7Z1VMKRAPkgO_Y7i5GDHy0YJaWaPLkmGsyEETK2hl13aLgqH6XzCdKpgVtgsjqm8dIfQJjS8TzK_NJ-B4zcYXUc167EIJq_OiIUxuN4d5UYE3iAcxZCnUvVqeVYq2z5uv8eEY1A6n2iPhO0C9kbryupinOhYWZB3zxVjiH-uGDXjnj2L4yLMl6Kb-DNgfTc8_N-G1rlOvaKFv3kJJBXNVtiznqHAGmvnBHoyLxyajInhfqqMzvCDm5jX3gbBEiOTY6mXylJVobod2yISPyGfV1YSmUfTHpRvJtTzkxLHg436MCS06uFF1Y3dLAu3To1D5Anx_rRfooqbxU2HrBCaEEgf-iisvd1Es-t5rz2p3AXFwK46RYYt2kVUqRDeMEdt29bqppkiCRS_Ki3UUNyLqUAl4oEOcLNxvlNEsExR169C4SDHot9EqVzg5LHHQC69NAd5v2cNFSiI2YSWnkHFy0tuNRmjVPNnWNO_PGCBGonypM7f983aFsFUY5pevC-g7-3KzZ8UbT_1XdIZ-WnG38oVvX2dppWBJB7hilBOoxUj-b4C4DMU310_XbNQhDMPp1EDLu9jFIvEd8u7FdorQaWuT-bEgdM6E5exw7tRHmyOlYGD6gzTsAZngLCGDwLXq7sGUeDw5YkFNcESJsC1WS1xxnAJIOGxLZmwXzdRczNrBv1QjrBZYl_P-cjZnV0w6oX1hnfoH0jFdnXNMy-23x7l53vUwgARQVVIC5k0C-pJHJXw2PL7mM7BIdX1kTE79kRcXr_UG8TsUtJUBRSzgZbqPMp3w1XvwkugSj-n3STxvwZ77tSaVmhxLWlX7qkLVP3nQmlBBmZMc7wUNhpzLDXzR_ZkUeXUY9VarUzjCgpYaRXM9QwrgCiguei1wzQmBTQwLnRTOdsHURDDlH5xMxsWeqLB_mZiUgtGfarhziQ6TAZ6F-1kBwauYquNLj3CiF8LKUWsKznlQjEXIxHxF1BpD5IpMuuAZULucq7J7-A-Q3LHMdyVYQra2ayXlFIaU35COYI8jX-ql08jEQ0d6HJKY0KpC9RywxWwjXE0LJhfJhH2aQmlknq8t3-qX4EOs6Ua3nJieN67geDL01HNBotFp7O_-0n-Zsg7YokV8QSFmsJOfu8fnPSeKTsztLrUTK9wueWX_R9qyutKvh8wmX4_yLle2mpAICMX2SReH480zXs3XdrN-ZbyR0Lpx9UKVgmPK561ejQowihk0PA0TmcLEKmtzm_RSocVRepmfqb_Dik5PBbgM2SLlk6XcpBHc9_W2UPxuPqbFGaeEiaWFx03w2Dg1SfId073dz23OgAV9PkqZUEsEJ0XC4Lex0woXcfjeTYVl3hMundxYo0EnIebIax27C15Yr8F_ZG4DEcZQ9hjB9J8AhmP2sFOxFTZBUq58NmWNJBkDoPUTOfCT8Jay5uWxDCNmixZj1oL5iZ2NEXrM8Jqb919leTdG8Pve1PJTXxGzwQFl57RtluO9HXhpGeCnb6XZs0aC15r_5VI22OJ3iC53YBNtJXgxYrnCVa-1XIESo0VccBOaWS_kw", $ = (s) => document.querySelector(s), bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+// What's ticked, added and moved up is kept in this browser only.
+const mine = (() => { try { return JSON.parse(localStorage.getItem('todo-mine')) ?? {}; } catch { return {}; } })(); mine.done ??= {}; mine.added ??= []; mine.first ??= [];
+const keep = () => { try { localStorage.setItem('todo-mine', JSON.stringify(mine)); } catch {} };
+const el = (tag, text, more = {}) => Object.assign(document.createElement(tag), text === undefined ? more : { textContent: text, ...more });
+let list;
+const row = (x, { tick = true, up = false } = {}) => {
+  const li = el('li'), words = el('div');
+  if (x.when) li.append(el('span', x.when, { className: 'when' }));
+  else if (tick) { const box = el('input', undefined, { type: 'checkbox', checked: x.id in mine.done }); box.setAttribute('aria-label', x.text); box.onchange = () => { if (box.checked) mine.done[x.id] = Date.now(); else delete mine.done[x.id]; keep(); setTimeout(draw, box.checked ? 350 : 0); }; li.append(box); }
+  words.append(el('b', x.text));
+  if (x.more || x.url) { const s = el('small', x.more ? x.more + ' ' : ''); if (x.url) s.append(el('a', x.link, { href: x.url, target: '_blank', rel: 'noopener' })); words.append(s); }
+  li.append(words);
+  if (up) { const b = el('button', 'Do next', { className: 'up', type: 'button' }); b.setAttribute('aria-label', `Do next: ${x.text}`); b.onclick = () => { mine.first = [x.id, ...mine.first.filter((i) => i !== x.id)]; keep(); draw(); scrollTo({ top: 0, behavior: 'smooth' }); }; li.append(b); }
+  return li;
+};
+const draw = () => {
+  const all = [...list.steps, ...mine.added], open = (a) => a.filter((x) => !(x.id in mine.done)), place = (x) => { const i = mine.first.indexOf(x.id); return i < 0 ? 999 : i; };
+  const steps = open(all).sort((a, b) => place(a) - place(b)), next = steps.slice(0, 3), later = steps.slice(3), decide = open(list.decide);
+  $('#next').replaceChildren(...(next.length ? next.map((x) => row(x)) : [el('p', 'All done!', { className: 'empty' })]));
+  $('#later').replaceChildren(...later.map((x) => row(x, { up: true })));
+  $('#decide').replaceChildren(...decide.map((x) => row(x))); $('#s-decide').hidden = !decide.length;
+  $('#dates').replaceChildren(...list.dates.map((x) => row(x))); $('#s-dates').hidden = !list.dates.length;
+  $('#finished').replaceChildren(...[...all, ...list.decide].filter((x) => x.id in mine.done).sort((a, b) => mine.done[b.id] - mine.done[a.id]).map((x) => row({ id: x.id, text: x.text })));
+};
+const start = async () => {
+  try {
+    const raw = bytes(LOCKED), key = await crypto.subtle.importKey('raw', bytes(location.hash.slice(1)), 'AES-GCM', false, ['decrypt']);
+    list = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12))));
+  } catch { $('#locked').hidden = false; return; }
+  $('#ideas').append(...list.ideas.flatMap((g) => { const ul = el('ul', undefined, { className: 'plain' }); ul.append(...g.items.map((t) => el('li', t))); return [el('h3', g.name), ul]; }));
+  $('#before').append(...list.done.map((t) => el('li', t))); $('#foot').textContent = `List updated ${list.updated}`;
+  $('form').onsubmit = (e) => { e.preventDefault(); const i = $('form input'), t = i.value.trim(); if (!t) return; mine.added.push({ id: `mine-${Date.now()}`, text: t }); i.value = ''; keep(); draw(); };
+  draw(); $('#page').hidden = false;
+};
+addEventListener('hashchange', () => location.reload()); start();
+</script></body></html>
